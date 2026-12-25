@@ -14,9 +14,10 @@ type Props = {
   labels: string[];
   income: number[];
   expense: number[];
+  chartRef?: React.RefObject<ChartJS<"bar"> | null>
 };
 
-export function CashFlowBarChart({ labels, income, expense }: Props) {
+export function CashFlowBarChart({ labels, income, expense, chartRef }: Props) {
   const maxAbs = Math.max(
     ...income.map((v) => Math.abs(v)), 
     ...expense.map((v) => Math.abs(v)), 
@@ -62,7 +63,7 @@ export function CashFlowBarChart({ labels, income, expense }: Props) {
 
   return (
     <div className="h-56 w-full">
-      <Bar data={data} options={options} />
+      <Bar ref={chartRef} data={data} options={options} />
     </div>
   );
 }

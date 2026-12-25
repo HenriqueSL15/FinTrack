@@ -2,9 +2,7 @@ import F from "@/components/layout/Simulators/F";
 import Result from "@/components/layout/Simulators/Result";
 import { formatCurrencyWithoutConversion, SupportedCurrency } from "./currencyUtils";
 
-
-
-export const calculateVPL = (tax: number, flux: F[], PV: number, currency: SupportedCurrency): Result => {
+export const calculateVPL = (tax: number, flux: F[], PV: number, currency: SupportedCurrency = "BRL"): Result => {
     let totalDespesas = 0, totalReceitas = 0;
 
     for(const f of flux){

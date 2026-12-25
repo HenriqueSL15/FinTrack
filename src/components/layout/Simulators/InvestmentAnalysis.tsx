@@ -1,5 +1,5 @@
 import { Calculator, Plus } from "lucide-react";
-import { useContext, useState } from "react"
+import { useContext, useRef, useState } from "react"
 import ResultBox from "./ResultBox";
 import AnaliseInvestimento from "./AnaliseInvestimento";
 import F from "./F";
@@ -11,6 +11,8 @@ import { getChartValues, getChartLabels } from "@/utils/chartDataUtils";
 import { toast } from "sonner";
 import { AuthContext } from "@/contexts/AuthContext";
 import { formatCurrencyWithoutConversion } from "@/utils/currencyUtils";
+import { exportSimulationToExcel } from "@/utils/exportSimulationUtils";
+import { Chart } from "chart.js";
 
 function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData: React.Dispatch<React.SetStateAction<AnaliseInvestimento>>}){
     const [fData, setFData] = useState<F>({
@@ -34,6 +36,8 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
 
     const [values, setValues] = useState<[number[], number[]]>([[], []])
     const [labels, setLabels] = useState<string[]>([]);
+
+    const chartRef = useRef<Chart<"bar"> | null>(null);
 
     const simulate = () => {
         let hasError = false;
@@ -96,6 +100,12 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
         setFlux(calculateFlux(nextArr))
 
         toast.success("Fluxo criado com sucesso!")
+    }
+
+    const handleExport = async () => {
+        console.log("Exportando")
+        const chartBase64 = chartRef.current?.toBase64Image();
+        await exportSimulationToExcel({data, vpl, tir, cae, chartBase64})
     }
 
     return (
@@ -254,14 +264,17 @@ function InvestmentAnalysis({data, setData}: {data: AnaliseInvestimento, setData
 
                     {/* Coluna da direita */}
                     <div className="border dark:border-[#2e2e2e] dark:bg-[#1f1f1f] mt-5 p-5 rounded-lg mb-2">
-                        <h2 className="text-lg font-bold text-zinc-100 mb-3">Resultados da simulação</h2>
+                        <div className="grid grid-cols-2 justify-between mb-5">
+                            <h2 className="text-lg font-bold text-zinc-100">Resultados da simulação</h2>
+                            <button onClick={handleExport} className="py-2 cursor-pointer hover:dark:bg-[#1a1a1a]/10 text-center dark:bg-[#1a1a1a] border rounded-lg font-semibold">Exportar para Excel</button>
+                        </div>
                         <div className="grid grid-cols-2 2xl:grid-cols-3 gap-3 mb-5">
                             {vpl && <ResultBox res={vpl}/>}
                             {tir && <ResultBox res={tir}/>}
                             {cae && <ResultBox res={cae}/>}
 
                         </div>
-                        {(vpl) && <CashFlowBarChart labels={labels} expense={values[1]} income={values[0]} />}
+                        {(vpl) && <CashFlowBarChart chartRef={chartRef} labels={labels} expense={values[1]} income={values[0]} />}
                     </div>
 
                 </div>
