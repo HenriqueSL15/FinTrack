@@ -19,7 +19,7 @@ import axios from "axios";
 import { toast } from "sonner";
 
 function Settings() {
-  const { user } = useContext(AuthContext);
+  const { user, refreshUser } = useContext(AuthContext);
   const { theme, updateTheme } = useContext(ThemeContext);
   const [loading, setLoading] = useState(false);
 
@@ -78,6 +78,7 @@ function Settings() {
         toast.dismiss(loadingToast);
         toast.success("Informações atualizadas!");
         updateTheme(response.data.user.theme);
+        await refreshUser();
       }
     } catch (err) {
       console.log("Error updating settings:", err);
@@ -90,7 +91,7 @@ function Settings() {
 
   return (
     <div className="w-full h-screen p-8 space-y-10 bg-white dark:bg-[#1a1a1a]">
-      <h1 className="text-3xl font-bold mb-2  text-zinc-900 dark:text-zinc-100">
+      <h1 className="text-3xl font-bold mb-2 text-zinc-900 dark:text-zinc-100">
         Configurações
       </h1>
       <h2 className="text-neutral-500 dark:text-neutral-400">
