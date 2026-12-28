@@ -77,7 +77,7 @@ export const calculateTIR = (flux: F[], PV: number, i: number): Result => {
     }        
 }
 
-export const calculateCAE = (vpl: Result, i: number, n: number, currency: SupportedCurrency): Result => {
+export const calculateCAE = (vpl: Result, i: number, n: number, currency: SupportedCurrency = "BRL"): Result => {
     const PV = vpl.res;
     const anualTax = Math.pow((1+i), 12) - 1;
     const anualN = n / 12;
